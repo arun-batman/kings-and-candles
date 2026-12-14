@@ -172,7 +172,7 @@ const ACT={les:id=>run(ALL.find(l=>l.id===id)),go,close:()=>{dlg.close();render(
  duel:k=>{U.pick=k;if(k===U.kind){U.run++;S.duel=Math.max(S.duel,U.run);xp(5)}else U.run=0;save();render();$('#dn').focus({preventScroll:true})},dnext:()=>{newDuel();render()},
  review:()=>{const d=due();run(null,shuf(d.length?d:allQ()).slice(0,5))},
  copy:()=>{const c=$('#code');c.value=btoa(JSON.stringify(S));navigator.clipboard?.writeText(c.value).then(()=>toast('Save code copied'),()=>{c.select();toast('Press copy on your keyboard')})},
- loadc:()=>{try{const s=JSON.parse(atob($('#code').value.trim()));if(s?.v===1&&s.done&&!/[<>&]/.test(JSON.stringify(s))){const n=fresh();for(const k of['xp','done','q','duel','streak'])if(s[k])n[k]=s[k];S=n}else{if(!valid(s))throw 0;S=s}T={};catchUp();render();toast('Progress loaded')}catch(e){toast('That code does not look right')}},
+ loadc:()=>{try{const s=JSON.parse(atob($('#code').value.trim()));if(s?.v===1&&s.done&&!/[<>&]/.test(JSON.stringify(s))){const n=fresh();for(const k of['xp','done','q','duel','streak'])if(s[k])n[k]=s[k];S=n}else{if(ahead(s)){toast('That game is ahead of the prices on this device. Connect, then try again.');return}if(!valid(s))throw 0;S=s}T={};catchUp();render();toast('Progress loaded')}catch(e){toast('That code does not look right')}},
  reset:()=>open('<div class="col"><h2>Start over?</h2><p>This erases your lessons, trades and rank in this browser. It cannot be undone.</p><div class="row"><button class="sell" id="rz" data-a="wipe">Erase everything</button><button id="x" data-a="close">Keep playing</button></div></div>'),wipe:()=>{S=fresh();T={};U=null;load();save();go('learn')}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const s=b.dataset.a,k=s.indexOf(':');ACT[k<0?s:s.slice(0,k)](k<0?undefined:s.slice(k+1))});
 document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i==='sh'){T.sh=+v;ticket()}else if(i==='plan'){T.plan=v;ticket()}else if((i==='stop'||i==='target')&&$('#read')){T[i]=v===''?'':+v;ticket();draw()}else if(i==='gs')$$('#gl p').forEach(p=>p.hidden=!p.dataset.g.includes(v.toLowerCase()))});
@@ -186,7 +186,15 @@ document.addEventListener('pointermove',e=>{const el=$('#ch');if(!el||!C)return;
 const drop=()=>{if(drag){const d=drag;drag=null;if(d.v&&mk().pos[S.view.sym])setLevel(d.k,d.v)}};document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',()=>{drag=null;draw()});
 addEventListener('hashchange',()=>M&&render());dlg.addEventListener('close',()=>{D=null});
 let rw=innerWidth;addEventListener('resize',()=>{if(M&&innerWidth!==rw){rw=innerWidth;draw();if(cur()==='train')drawDuel();if(cur()==='journal')drawEq()}});
-const start=d=>{let s=d?.S;if(!valid(s))try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){s=null}S=valid(s)?s:fresh();const c=S.cur;S.cur='live';const from=mk().day;S.cur=c;const[hs,q]=catchUp(),n=S.mk.live.day-from;render();if(n&&Object.keys(S.mk.live.pos).length+hs.length)toast(`${n} real trading day${n>1?'s':''} since your last visit`);report(hs,q)};
+// A game can be ahead of the prices on this device (offline, or a pasted code). Never replace it with a new one.
+const ahead=s=>s?.v===2&&Object.values(s.mk||{}).some(m=>m&&(m.d0>M.days[M.last]||M.idx[m.d0]+m.day>M.last));
+const net=()=>{const e=$('#net');e.hidden=!M?.saved;e.textContent=M?.saved?`You are offline. Using saved prices up to ${dayText(M.days[M.last])}.`:''};
+let looked=0;
+// An installed app can stay open for days, so look for a new close when the player comes back to it.
+const look=async()=>{if(!M||!S||dlg.open||cur()==='train'||document.activeElement?.matches('input,textarea,select')||(!M.saved&&Date.now()-looked<18e5))return;
+ looked=Date.now();try{const m=await getData('meta.json',8e3);if(m.last!==M.days[M.last]){if(!dlg.open)boot()}else{M.saved=false;net()}}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});addEventListener('online',look);addEventListener('hashchange',look);dlg.addEventListener('close',look);
+const start=d=>{let s=d?.S;if(!valid(s))try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){s=null}if(ahead(s)){M=null;throw Error('Saved prices are older than the game')}looked=Date.now();net();S=valid(s)?s:fresh();const c=S.cur;S.cur='live';const from=mk().day;S.cur=c;const[hs,q]=catchUp(),n=S.mk.live.day-from;render();if(n&&Object.keys(S.mk.live.pos).length+hs.length)toast(`${n} real trading day${n>1?'s':''} since your last visit`);report(hs,q)};
 const boot=()=>{$('#m').innerHTML='<div class="w page"><h1>Trade King</h1><p id="lo" role="status">Loading real market prices…</p></div>';
  return loadMarket((k,n)=>$('#lo').textContent=`Loading real market prices: ${k} of ${n} files`).then(m=>{M=M0=m;
  window.claude?.hot?.snapshot?.(()=>({S}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data)}).catch(e=>{console.error(e);$('#m').innerHTML='<div class="w page"><h1>Prices did not load</h1><p>Check your connection and try again. Your progress is safe.</p><div><button class="go" id="rt" data-a="retry">Try again</button></div></div>'})};

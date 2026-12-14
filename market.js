@@ -27,11 +27,21 @@ const PLAY={live:Infinity,free:250,crown:90};
 // Real periods that contain a sharp market fall
 const STORMS=['2020-01-13','2022-03-28','2025-02-03'];
 const pc=x=>(x<0?'fell ':'rose ')+Math.abs(x*100).toFixed(1)+'%';
+// Saved as one entry so an interrupted visit can never leave half of one day's prices and half of another's.
+const SAVED='tk-market',SAVEDKEY='data/saved.json';
+const readSaved=async()=>{try{const r=await(await caches.open(SAVED)).match(SAVEDKEY);return r?await r.json():null}catch(e){return null}};
+const writeSaved=async d=>{try{await(await caches.open(SAVED)).put(SAVEDKEY,new Response(JSON.stringify(d)))}catch(e){console.warn('Prices not saved for offline play',e)}};
+const getData=async(f,ms)=>{const r=await fetch('data/'+f,{cache:'no-cache',signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error(f);return r.json()};
 async function loadMarket(say){
- const g=async f=>{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)throw Error(f);return r.json()};
- const meta=await g('meta.json');let k=0;const tick=x=>{say(++k,meta.years.length+1);return x};
- const[co,...ys]=await Promise.all([g('company.json').then(tick),...meta.years.map(y=>g(y+'.json').then(tick))]);
- return buildMarket(meta,co,ys)}
+ const old=await readSaved(),ms=old?12e3:6e4; // on a poor connection, fall back to the saved prices sooner
+ try{
+  const meta=await getData('meta.json',old?5e3:ms);
+  if(old&&JSON.stringify(old.meta)===JSON.stringify(meta)&&Date.now()-old.at<7*864e5)return buildMarket(old.meta,old.co,old.ys);
+  let k=0;const tick=x=>{say(++k,meta.years.length+1);return x};
+  const[co,...ys]=await Promise.all([getData('company.json',ms).then(tick),...meta.years.map(y=>getData(y+'.json',ms).then(tick))]);
+  if(ys.at(-1).days.at(-1)!==meta.last)throw Error('Price files are from different days');
+  const m=buildMarket(meta,co,ys);await writeSaved({at:Date.now(),meta,co,ys});return m;
+ }catch(e){if(!old)throw e;console.warn('Using saved prices:',e.message);return{...buildMarket(old.meta,old.co,old.ys),saved:true}}}
 function buildMarket(meta,co,ys){
  const days=ys.flatMap(y=>y.days),idx=Object.fromEntries(days.map((d,i)=>[d,i])),bars={},earn={},div={},news=[];
  for(const{t,n}of COS){

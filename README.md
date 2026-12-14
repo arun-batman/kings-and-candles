@@ -20,6 +20,14 @@ Prices are adjusted for stock splits, not for dividends. Dividends are paid into
 
 A GitHub Action runs after each US trading day. Prices are end of day, not live quotes. The Yahoo and Nasdaq endpoints are unofficial and their data is subject to their own terms.
 
+## Install and offline play
+
+The game can be installed from the browser and opens without a connection. `sw.js` keeps the game's files on the device, and `market.js` keeps the last complete set of prices. `scripts/build.sh` collects the site into `_site/` and gives each release its own version.
+
+To test offline play, run `sh scripts/build.sh`, serve `_site/`, and open it at `127.0.0.1`. It is switched off on `localhost` so edits show at once.
+
+Fonts (Lilita One, Nunito) are included under the SIL Open Font License, in `fonts/`.
+
 ## Run it locally
 
 ```bash
