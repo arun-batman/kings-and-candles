@@ -1,5 +1,6 @@
 {
-const KEY='tradeking2',today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const KEY='tradeking2', // the game's first name; changing this would lose every player's save
+ today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const newMk=(mode,d0)=>({mode,id:Math.random().toString(36).slice(2,9),d0:d0||(mode==='live'?M.days[M.last]:mode==='crown'?pick(STORMS):M.days[HIST+Math.floor(Math.random()*(M.last-HIST-250))]),day:0,cash:1e4,pos:{},eq:[1e4],peak:1e4,dd:0,log:[],four:0});
 const firstMk=()=>{const t='AAPL',a=[];for(let i=HIST;i<M.last-250;i++)if(PLANS.pullback.chk(M,t,i).every(x=>x[1]))a.push(M.days[i]);return newMk('free',pick(a))};
@@ -26,7 +27,7 @@ function quests(){const out=[];for(const r of RANKS)if(r.id!=='king'&&!S.quest[r
 /* ---------- Learn ---------- */
 const nextLes=()=>ALL.find(l=>!S.done[l.id]);
 function learn(){const nx=nextLes(),rn=rankN(),left=ALL.filter(l=>!S.done[l.id]).length;
- return `<section class="w hero"><div class="col"><h1>Trade King</h1><p>Learn to trade one short lesson at a time, then use it on real companies at their real daily prices, with $10,000 of pretend money.</p>
+ return `<section class="w hero"><div class="col"><h1>Kings and Candles</h1><p>Learn to trade one short lesson at a time, then use it on real companies at their real daily prices, with $10,000 of pretend money.</p>
  <div class="row"><button class="go" id="start" data-a="${nx?'les:'+nx.id:'go:trade'}">${nx?(Object.keys(S.done).length?'Continue: ':'Start: ')+nx.n:'Go to the market'}</button></div>
  <p>${rn?`Your rank is ${RANKS[rn-1].n}.`:'You have no rank yet. Finish the Pawn lessons and quest to earn the first.'} ${left?left+' lessons to go.':'Every lesson is done.'}</p></div>${heroArt()}</section>`+
  RANKS.map((r,ri)=>{const[a,b]=QT[r.id](),ok=S.quest[r.id],ld=lesDone(r);
@@ -125,7 +126,7 @@ function day(hs){const m=mk();m.day++;const i=I();
   return M.news.find(x=>x.i===i&&(m.pos[x.t]||x.t==='SPY'&&!x.q))}
 function finish(){const m=mk();for(const[t,p]of Object.entries(m.pos))sell(t,px(t),p.sh,'season ended');quests();const e=equity(),ts=S.hist.filter(h=>h.m===m.id&&!h.part),a=ts.length?ts.reduce((s,h)=>s+h.score,0)/ts.length:0,crown=m.mode==='crown',n=ts.filter(h=>h.plan!=='index').length,win=crown&&n>=5&&a>=75&&m.dd<.1;
  if(win&&!S.quest.king){S.quest.king=1;xp(500)}save();render();const li=(ok,x)=>`<li>${tick(ok)}<span>${x}</span></li>`;
- open(`<div class="col"><div class="row" style="flex-wrap:nowrap"><svg viewBox="14 0 92 136" width="96" style="flex:none">${kingArt(win||!crown&&a>=70?'happy':'ok')}</svg><h2>${win?'You are the Trade King':crown?'The tournament is over':'Season complete'}</h2></div><dl><dt>You</dt><dd>${pct(e/1e4-1)}</dd><dt>Index fund</dt><dd>${pct(idxRet())}</dd><dt>Deepest fall from a peak</dt><dd>${(m.dd*100).toFixed(1)}%</dd><dt>Trades</dt><dd>${ts.length}</dd><dt>Average process</dt><dd>${a.toFixed(0)}</dd></dl>
+ open(`<div class="col"><div class="row" style="flex-wrap:nowrap"><svg viewBox="14 0 92 136" width="96" style="flex:none">${kingArt(win||!crown&&a>=70?'happy':'ok')}</svg><h2>${win?'You are the Kings and Candles':crown?'The tournament is over':'Season complete'}</h2></div><dl><dt>You</dt><dd>${pct(e/1e4-1)}</dd><dt>Index fund</dt><dd>${pct(idxRet())}</dd><dt>Deepest fall from a peak</dt><dd>${(m.dd*100).toFixed(1)}%</dd><dt>Trades</dt><dd>${ts.length}</dd><dt>Average process</dt><dd>${a.toFixed(0)}</dd></dl>
  ${crown?`<ul class="chk">${li(n>=5,'5 or more company trades')+li(a>=75,'Process average of 75 or more')+li(m.dd<.1,'Never 10% below your peak')}</ul>`:`<p>${e/1e4-1>=idxRet()?'You beat the index this time. One season can be luck, so look at your process score too.':'The index won this season, as it does against most people. Look for the trades that broke your rules.'}</p>`}<button class="go" id="nsn" data-a="season">${crown?'Enter a new tournament':'Start a new season'}</button><button id="x" data-a="close">Close</button></div>`)}
 function quest(id){const r=RANKS.find(x=>x.id===id),[a,b]=QT[id](),all=!nextLes();
  open(`<div class="col"><div class="row" style="flex-wrap:nowrap"><span style="width:80px;flex:none">${piece(id,S.quest[id])}</span><h2>${r.quest[0]}</h2></div><p>${r.quest[1]}</p><div class="pr" style="flex:none"><i style="width:${Math.min(100,a/b*100)}%"></i></div><p>${S.quest[id]?'Complete.':`${Math.min(a,b)} of ${b} done.`}${lesDone(r)?'':' You can try it now, but the lessons above it will help.'}</p>
@@ -195,7 +196,7 @@ const look=async()=>{if(!M||!S||dlg.open||cur()==='train'||document.activeElemen
  looked=Date.now();try{const m=await getData('meta.json',8e3);if(m.last!==M.days[M.last]){if(!dlg.open)boot()}else{M.saved=false;net()}}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});addEventListener('online',look);addEventListener('hashchange',look);dlg.addEventListener('close',look);
 const start=d=>{let s=d?.S;if(!valid(s))try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){s=null}if(ahead(s)){M=null;throw Error('Saved prices are older than the game')}looked=Date.now();net();S=valid(s)?s:fresh();const c=S.cur;S.cur='live';const from=mk().day;S.cur=c;const[hs,q]=catchUp(),n=S.mk.live.day-from;render();if(n&&Object.keys(S.mk.live.pos).length+hs.length)toast(`${n} real trading day${n>1?'s':''} since your last visit`);report(hs,q)};
-const boot=()=>{$('#m').innerHTML='<div class="w page"><h1>Trade King</h1><p id="lo" role="status">Loading real market prices…</p></div>';
+const boot=()=>{$('#m').innerHTML='<div class="w page"><h1>Kings and Candles</h1><p id="lo" role="status">Loading real market prices…</p></div>';
  return loadMarket((k,n)=>$('#lo').textContent=`Loading real market prices: ${k} of ${n} files`).then(m=>{M=M0=m;
  window.claude?.hot?.snapshot?.(()=>({S}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data)}).catch(e=>{console.error(e);$('#m').innerHTML='<div class="w page"><h1>Prices did not load</h1><p>Check your connection and try again. Your progress is safe.</p><div><button class="go" id="rt" data-a="retry">Try again</button></div></div>'})};
 ACT.retry=boot;boot();

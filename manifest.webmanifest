@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Trade King",
-  "short_name": "Trade King",
+  "name": "Kings and Candles",
+  "short_name": "Kings & Candles",
   "description": "Learn to trade stocks with short lessons and pretend money, at real daily closing prices.",
   "start_url": "./",
   "scope": "./",

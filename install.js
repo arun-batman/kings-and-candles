@@ -4,7 +4,7 @@ const box=$('#inst'),btn=$('#add'),how=$('#how'),app=matchMedia('(display-mode: 
 let ask=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;box.hidden=false;how.textContent='Opens from your home screen and works offline.'});
 btn.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;box.hidden=true};
-addEventListener('appinstalled',()=>{box.hidden=true;toast('Trade King is installed')});
+addEventListener('appinstalled',()=>{box.hidden=true;toast('Kings and Candles is installed')});
 if(!app&&/iPhone|iPad/.test(navigator.userAgent)){box.hidden=false;btn.hidden=true;how.textContent='To install on iPhone or iPad: tap Share, then Add to Home Screen. The installed app keeps its own save, so copy your code from the Journal first.'}
 if(app)navigator.storage?.persist?.().catch(()=>{});
 // Off on "localhost" so edits show at once. Use 127.0.0.1 to test offline play.

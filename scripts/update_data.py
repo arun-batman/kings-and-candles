@@ -112,7 +112,7 @@ def prices():
     return days, B, D, S, checked, fixed
 
 
-SEC = 'TradeKing educational game'
+SEC = 'KingsAndCandles educational game'
 REV = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'RevenuesNetOfInterestExpense', 'RevenueFromContractWithCustomerIncludingAssessedTax']
 
 

@@ -1,4 +1,4 @@
-// Trade King: the real market. Daily prices, dividends, splits and filings come from data/, built by scripts/update_data.py.
+// Kings and Candles: the real market. Daily prices, dividends, splits and filings come from data/, built by scripts/update_data.py.
 const HIST=160;
 const COS=[
  {t:'SPY',n:'S&P 500 fund',s:'Whole market',idx:1,d:'SPY, a fund that holds about 500 of the largest US companies.'},

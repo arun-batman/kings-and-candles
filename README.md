@@ -1,4 +1,4 @@
-# Trade King
+# Kings and Candles
 
 Learn to trade through short lessons, then practise with pretend money on real companies at real daily prices.
 

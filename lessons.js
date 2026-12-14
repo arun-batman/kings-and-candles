@@ -62,7 +62,7 @@ q:[['A stock moves $2 on a typical day. You set a stop 50 cents below your entry
 {id:'b3',n:'How an edge adds up',c:[
 ['Count in R','R is the amount you risked. Risk $100 and make $200, and you gained 2R. Hit your stop and you lost 1R. It makes every trade comparable.'],
 ['You can be wrong most of the time','Expectancy = (win rate × average win) − (loss rate × average loss). Try a 40% win rate with 2R winners.','expect'],
-['Good trades can lose','Over a handful of trades, luck rules. That is why Trade King scores your process and never hands out experience points for profit. Judge an edge over dozens of trades.']],
+['Good trades can lose','Over a handful of trades, luck rules. That is why Kings and Candles scores your process and never hands out experience points for profit. Judge an edge over dozens of trades.']],
 q:[['You win 40% of trades. Winners make 2R and losers cost 1R. What is the expectancy per trade?',['+0.2R','−0.2R','Zero'],'0.4 × 2 − 0.6 × 1 = +0.2R.'],
 ['A trader wins 80% of the time but each loss is five times the size of a win. What happens over time?',['They lose money','They make money','They break even'],'0.8 × 1 − 0.2 × 5 = −0.2 per trade.'],
 ['You followed every rule and lost. What was it?',['A good trade with a bad outcome','A bad trade','Proof the plan is broken'],'One result says almost nothing about the quality of the decision.']]}]},
@@ -138,7 +138,7 @@ q:[['The index is below its falling 50-day average. What does a careful swing tr
 ['Winners in hindsight','The companies here are large because they did well. In the past, nobody could know which ones would. So strategies look better on this list than they would have on a list chosen back then. This is called survivorship bias.'],
 ['The honest odds','A study of Brazilian futures day traders by Chague, De-Losso and Giovannetti found that 97% of those who lasted more than 300 days lost money. Practise on live prices first, start small, keep emergency savings apart, and only risk what you can afford to lose.','checklist']],
 q:[['Which money should never go into trading?',['Your emergency savings','Money you can afford to lose','A small learning budget'],'Being forced to sell at a bad time is the costliest mistake.'],
-['You do well in Trade King. What is the sensible next step?',['Practise on live prices, then start small','Put in your life savings','Quit your job to day trade'],'Pretend orders always fill at the closing price and cost you no sleep. Real ones do neither.'],
+['You do well in Kings and Candles. What is the sensible next step?',['Practise on live prices, then start small','Put in your life savings','Quit your job to day trade'],'Pretend orders always fill at the closing price and cost you no sleep. Real ones do neither.'],
 ['Someone promises 5% a week, guaranteed. What is it?',['Almost certainly a fraud','A great strategy','A normal return'],'Guaranteed high returns are a hallmark of fraud.']]}]}];
 const ALL=RANKS.flatMap(r=>r.les);
 const BOOK={pullback:{m:'Trend up, short dip, buyers return',stop:'Below the dip, about 2 ATR',exit:'2R or more, or trail under new lows',bad:'The market is falling, or the dip breaks the 50-day average',hold:'2 to 8 weeks'},
