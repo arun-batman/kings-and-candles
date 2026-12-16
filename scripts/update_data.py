@@ -81,6 +81,10 @@ def prices():
         if not y and not n:
             sys.exit(f'{s}: no price source answered. Keeping the last good data.')
         if y and n:
+            newest = max(y)
+            for d in n:                  # Yahoo can be briefly missing the newest day: use the exchange's own bar
+                if d > newest:
+                    y[d] = n[d]
             both = sorted(set(y) & set(n))
             for d in both:
                 gap = abs(y[d][3] / n[d][3] - 1)
@@ -103,6 +107,8 @@ def prices():
     lost = [d for d in B['SPY'] if d not in days]
     if len(lost) > 1 or (lost and lost != [max(B['SPY'])]):
         sys.exit(f'Missing bars on {lost}. Keeping the last good data.')
+    if days[-1] < old.get('last', ''):
+        sys.exit(f'Newest day {days[-1]} is older than the published {old["last"]}. Keeping the last good data.')
     for s in SYMS:
         for d in days:
             o, h, l, c, v = B[s][d]

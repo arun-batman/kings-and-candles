@@ -1,7 +1,8 @@
 // Web config from the Firebase console. Set window.FIREBASE to null to switch off sign-in and cloud saves.
 // These values are public by design: firestore.rules is what protects each player's save. Never put a service account key here.
+// scripts/build.sh fills in apiKey, so the key never sits in the repository.
 window.FIREBASE={
-  apiKey:'AIzaSyCiX8VIePdjy57OxROYJwugvCwdEk9px1c',
+  apiKey:'__FIREBASE_API_KEY__',
   authDomain:'kings-and-candles.firebaseapp.com',
   projectId:'kings-and-candles',
   storageBucket:'kings-and-candles.firebasestorage.app',

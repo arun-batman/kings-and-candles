@@ -32,6 +32,8 @@ jobs:
           git diff --cached --quiet || { git commit -m "Update market data"; git push; }
       - name: Collect the site
         run: sh scripts/build.sh
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

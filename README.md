@@ -39,7 +39,7 @@ To switch it on:
 3. Authentication > Settings > Authorized domains: add `arun-batman.github.io`.
 4. Firestore Database: create one in production mode. The location cannot be changed later.
 5. Firestore > Rules: paste `firestore.rules` and publish.
-6. Project settings > Your apps > Web: register an app and copy its config into `firebase-config.js`.
+6. Project settings > Your apps > Web: register an app and copy its config into `firebase-config.js`, except `apiKey`. Put the key in the repository secret `FIREBASE_API_KEY` and, for local builds, in `.firebase-key` (not committed). The finished page still contains it, because browsers need it, so restrict the key to the game's site in Google Cloud > Credentials.
 7. Put a contact address in `privacy.html`. `scripts/build.sh` stops until you do.
 
 Never commit a service account key.
