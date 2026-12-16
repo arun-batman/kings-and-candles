@@ -35,7 +35,7 @@ Optional, and off until `firebase-config.js` holds a Firebase web config. Guests
 To switch it on:
 
 1. Create a Firebase project on the free Spark plan.
-2. Authentication: enable **Google** and **Email/Password** with **Email link (passwordless sign-in)**.
+2. Authentication: enable **Google** and **Email/Password** with **Email link (passwordless sign-in)**. Email links stay hidden in the game until `emailLinks` is `true` in `firebase-config.js`.
 3. Authentication > Settings > Authorized domains: add `arun-batman.github.io`.
 4. Firestore Database: create one in production mode. The location cannot be changed later.
 5. Firestore > Rules: paste `firestore.rules` and publish.
