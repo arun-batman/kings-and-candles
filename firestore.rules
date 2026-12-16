@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One save per player, readable and writable only by that player. Everything else is closed.
+    match /saves/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function tidy() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['save', 'rev', 'updatedAt']) && d.keys().hasAll(['save', 'rev', 'updatedAt'])
+          && d.save is string && d.save.size() < 900000 && d.rev is int && d.updatedAt == request.time;
+      }
+      allow get, delete: if mine();
+      allow create: if mine() && tidy() && request.resource.data.rev == 1;
+      // Each save must build on the one before, so an out-of-date device cannot overwrite newer progress.
+      allow update: if mine() && tidy() && request.resource.data.rev == resource.data.rev + 1;
+    }
+  }
+}

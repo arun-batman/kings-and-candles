@@ -28,6 +28,22 @@ To test offline play, run `sh scripts/build.sh`, serve `_site/`, and open it at 
 
 Fonts (Lilita One, Nunito) are included under the SIL Open Font License, in `fonts/`.
 
+## Accounts and cloud saves
+
+Optional, and off until `firebase-config.js` holds a Firebase web config. Guests never contact Firebase. The save on the device is the working copy; `cloud.js` keeps a copy in the player's account. Every cloud save has a version number, so an out-of-date device cannot overwrite newer progress: the player is asked which game to keep. `firestore.rules` limits each player to their own save.
+
+To switch it on:
+
+1. Create a Firebase project on the free Spark plan.
+2. Authentication: enable **Google** and **Email/Password** with **Email link (passwordless sign-in)**. Email links stay hidden in the game until `emailLinks` is `true` in `firebase-config.js`.
+3. Authentication > Settings > Authorized domains: add `arun-batman.github.io`.
+4. Firestore Database: create one in production mode. The location cannot be changed later.
+5. Firestore > Rules: paste `firestore.rules` and publish.
+6. Project settings > Your apps > Web: register an app and copy its config into `firebase-config.js`.
+7. Put a contact address in `privacy.html`. `scripts/build.sh` stops until you do.
+
+Never commit a service account key.
+
 ## Run it locally
 
 ```bash
