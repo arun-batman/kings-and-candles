@@ -14,13 +14,14 @@ CIK = dict(AAPL=320193, MSFT=789019, NVDA=1045810, GOOGL=1652044, AMZN=1018724, 
            JPM=19617, MA=1141391, KO=21344, WMT=104169, COST=909832, MCD=63908, JNJ=200406, ABBV=1551152, CVX=93410, CAT=18230, BA=12927, DAL=27904)
 SYMS = ['SPY'] + list(CIK)
 TOL = 0.0005
+DOWN_AFTER = 2   # a source that fails this many stocks in a row is treated as down for this run
 
 
-def get(url, ua='Mozilla/5.0', tries=4):
+def get(url, ua='Mozilla/5.0', tries=3):
     for k in range(tries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': ua, 'Accept': 'application/json', 'Accept-Encoding': 'gzip'})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=30) as r:
                 raw = r.read()
                 return json.loads(gzip.decompress(raw) if r.headers.get('Content-Encoding') == 'gzip' else raw)
         except Exception as e:
@@ -68,16 +69,28 @@ def prices():
     except Exception:
         pass
     B, D, S, worst, checked, fixed = {}, {}, {}, (0, ''), True, []
+    nasdaq_fails = 0   # in a row; after DOWN_AFTER, Nasdaq is skipped for the rest of the run
     for s in SYMS:
         y = n = None
         try:
             y, D[s], S[s] = yahoo(s)
         except Exception as e:
             print('yahoo', s, e)
-        try:
-            n = nasdaq(s)
-        except Exception as e:
-            print('nasdaq', s, e)
+        if nasdaq_fails < DOWN_AFTER:
+            try:
+                n = nasdaq(s)
+                nasdaq_fails = 0
+            except Exception as e:
+                print('nasdaq', s, e)
+                nasdaq_fails += 1
+                if nasdaq_fails == DOWN_AFTER:
+                    print(f'nasdaq failed {DOWN_AFTER} times in a row: skipping it for the rest of this run')
+        if not y and not n:
+            time.sleep(30)                 # one last try at Yahoo before giving up on the whole update
+            try:
+                y, D[s], S[s] = yahoo(s)
+            except Exception as e:
+                print('yahoo again', s, e)
         if not y and not n:
             sys.exit(f'{s}: no price source answered. Keeping the last good data.')
         if y and n:
